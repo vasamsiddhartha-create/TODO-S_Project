@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo App</title>
+</head>
+<body>
+<h1>Todo App Frontend</h1>
+
+<input id="todoInput" placeholder="Enter todo">
+<button onclick="addTodo()">Add Todo</button>
+
+<ul id="todoList"></ul>
+
+<script>
+const API_URL = "http://localhost:8080/api/todos";
+
+// Load todos when page opens
+fetch(API_URL)
+  .then(res => res.json())
+  .then(data => showTodos(data));
+
+function showTodos(todos) {
+  const list = document.getElementById("todoList");
+  list.innerHTML = "";
+  todos.forEach(todo => {
+    const li = document.createElement("li");
+    li.innerHTML = todo.title + 
+      " <button onclick='deleteTodo(" + todo.id + ")'>Delete</button>";
+    list.appendChild(li);
+  });
+}
+
+// Add todo
+function addTodo() {
+  const title = document.getElementById("todoInput").value;
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({title: title, completed: false})
+  })
+  .then(() => location.reload());
+}
+
+// Delete todo
+function deleteTodo(id) {
+  fetch(API_URL + "/" + id, {
+    method: "DELETE"
+  })
+  .then(() => location.reload());
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Todo Pro App</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    transition: 0.3s;
+}
+
+.dark {
+    background: #121212;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.dark .container {
+    background: #1e1e1e;
+    color: white;
+}
+
+h1 {
+    text-align: center;
+}
+
+input {
+    width: 60%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-btn { background: #667eea; color: white; }
+.complete-btn { background: green; color: white; }
+.edit-btn { background: orange; color: white; }
+.delete-btn { background: red; color: white; }
+.dark-btn { background: black; color: white; float: right; }
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+
+li {
+    background: #f4f4f4;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.dark li {
+    background: #333;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: scale(0.9);}
+    to {opacity: 1; transform: scale(1);}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <button class="dark-btn" onclick="toggleDark()">🌙</button>
+    <h1>🚀 Todo Pro App</h1>
+
+    <input id="todoInput" placeholder="Enter todo">
+    <button class="add-btn" onclick="addTodo()">Add</button>
+
+    <ul id="todoList"></ul>
+</div>
+
+<script>
+const API_URL = "http://localhost:8080/api/todos";
+
+// Load todos
+loadTodos();
+
+function loadTodos() {
+    fetch(API_URL)
+        .then(res => res.json())
+        .then(showTodos);
+}
+
+function showTodos(todos) {
+    const list = document.getElementById("todoList");
+    list.innerHTML = "";
+
+    todos.forEach(todo => {
+        const li = document.createElement("li");
+        li.className = todo.completed ? "completed" : "";
+
+        li.innerHTML = `
+            <span>${todo.title}</span>
+            <div>
+                <button class="complete-btn" onclick="toggleComplete(${todo.id}, ${todo.completed})">✔</button>
+                <button class="edit-btn" onclick="editTodo(${todo.id}, '${todo.title}')">✏</button>
+                <button class="delete-btn" onclick="deleteTodo(${todo.id})">🗑</button>
+            </div>
+        `;
+        list.appendChild(li);
+    });
+}
+
+// Add todo
+function addTodo() {
+    const title = document.getElementById("todoInput").value;
+
+    fetch(API_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title, completed:false})
+    }).then(loadTodos);
+}
+
+// Delete
+function deleteTodo(id) {
+    fetch(API_URL + "/" + id, { method: "DELETE" })
+        .then(loadTodos);
+}
+
+// Complete toggle
+function toggleComplete(id, current) {
+    fetch(API_URL + "/" + id, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({completed: !current})
+    }).then(loadTodos);
+}
+
+// Edit
+function editTodo(id, oldTitle) {
+    const newTitle = prompt("Edit todo:", oldTitle);
+    if (!newTitle) return;
+
+    fetch(API_URL + "/" + id, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({title: newTitle})
+    }).then(loadTodos);
+}
+
+// Dark mode
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
